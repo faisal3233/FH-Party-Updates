@@ -1,0 +1,32 @@
+name: FH Party direct patch
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Verify Android patch
+        run: |
+          mkdir site
+          cd site
+          file=FHParty-0.1.2-to-0.1.3.fhd
+          curl --fail --location --retry 4 --retry-all-errors --retry-delay 10 -o "$file" "https://github.com/faisal3233/FH-Party-Updates/releases/download/v0.1.3/$file"
+          echo "7194277a72da877f758d1a451430eb22212cc8c0a966f7607efd5a04df83dff9  $file" | sha256sum --check
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
